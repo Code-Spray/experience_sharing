@@ -1,71 +1,134 @@
-import { apiRequest } from './apiClient.js';
-import { localExperienceFallback } from './fallbackData.js';
+import { supabase } from '../lib/supabaseClient.js';
 
-function buildQueryString(filters = {}) {
-  const params = new URLSearchParams();
-  if (filters.category && filters.category !== 'all') {
-    params.set('category', filters.category);
-  }
-  if (filters.search) {
-    params.set('search', filters.search);
-  }
-  if (filters.author) {
-    params.set('author', filters.author);
-  }
-  const query = params.toString();
-  return query ? `?${query}` : '';
-}
-
-async function withFallback(apiCall, fallbackCall) {
-  try {
-    return await apiCall();
-  } catch {
-    return fallbackCall();
-  }
+function mapRowToExperience(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    title: row.title,
+    authorName: row.author_name,
+    authorRole: row.author_role,
+    category: row.category,
+    summary: row.summary,
+    story: row.story,
+    howIGotIt: row.how_i_got_it,
+    coursesTaken: row.courses_taken || [],
+    resources: row.resources || [],
+    tags: row.tags || [],
+    helpfulCount: row.helpful_count ?? 0,
+    createdAt: row.created_at,
+  };
 }
 
 export async function fetchExperiences(filters = {}) {
-  const query = buildQueryString(filters);
-  return withFallback(
-    async () => (await apiRequest(`/experiences${query}`)).data,
-    () => localExperienceFallback.list(filters),
-  );
+  let query = supabase
+    .from('experiences')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (filters.category && filters.category !== 'all') {
+    query = query.eq('category', filters.category);
+  }
+
+  if (filters.author && filters.author.trim()) {
+    query = query.ilike('author_name', `%${filters.author.trim()}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(error.message || 'حدث خطأ أثناء تحميل التجارب');
+  }
+
+  let items = (data || []).map(mapRowToExperience);
+
+  const search = (filters.search || '').trim().toLowerCase();
+  if (search) {
+    items = items.filter((item) =>
+      [item.title, item.summary, item.story, item.authorName, ...(item.tags || [])]
+        .some((field) => String(field || '').toLowerCase().includes(search)),
+    );
+  }
+
+  return items;
 }
 
 export async function fetchExperienceStats() {
-  return withFallback(
-    async () => (await apiRequest('/experiences/stats')).data,
-    () => localExperienceFallback.stats(),
-  );
+  const { data, error } = await supabase
+    .from('experiences')
+    .select('helpful_count');
+
+  if (error) {
+    throw new Error(error.message || 'حدث خطأ أثناء تحميل الإحصائيات');
+  }
+
+  const rows = data || [];
+  return {
+    totalExperiences: rows.length,
+    totalHelpful: rows.reduce((sum, row) => sum + (row.helpful_count || 0), 0),
+  };
 }
 
 export async function fetchExperienceById(id) {
-  return withFallback(
-    async () => (await apiRequest(`/experiences/${id}`)).data,
-    () => {
-      const item = localExperienceFallback.getById(id);
-      if (!item) throw new Error('التجربة غير موجودة');
-      return item;
-    },
-  );
+  const { data, error } = await supabase
+    .from('experiences')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error || !data) {
+    throw new Error('التجربة غير موجودة');
+  }
+
+  return mapRowToExperience(data);
 }
 
 export async function createExperience(payload) {
-  return withFallback(
-    async () =>
-      (
-        await apiRequest('/experiences', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        })
-      ).data,
-    () => localExperienceFallback.create(payload),
-  );
+  const row = {
+    title: payload.title,
+    author_name: payload.authorName,
+    author_role: payload.authorRole?.trim() || 'عضو في المجتمع',
+    category: payload.category,
+    summary: payload.summary,
+    story: payload.story,
+    how_i_got_it: payload.howIGotIt || '',
+    courses_taken: payload.coursesTaken || [],
+    resources: payload.resources || [],
+    tags: payload.tags || [],
+  };
+
+  const { data, error } = await supabase
+    .from('experiences')
+    .insert(row)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message || 'حدث خطأ أثناء نشر التجربة');
+  }
+
+  return mapRowToExperience(data);
 }
 
 export async function markExperienceHelpful(id) {
-  return withFallback(
-    async () => (await apiRequest(`/experiences/${id}/helpful`, { method: 'PATCH' })).data,
-    () => localExperienceFallback.markHelpful(id),
-  );
+  const { data: current, error: fetchError } = await supabase
+    .from('experiences')
+    .select('helpful_count')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !current) {
+    throw new Error('التجربة غير موجودة');
+  }
+
+  const { data, error } = await supabase
+    .from('experiences')
+    .update({ helpful_count: (current.helpful_count || 0) + 1 })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message || 'حدث خطأ أثناء تحديث التقييم');
+  }
+
+  return mapRowToExperience(data);
 }
