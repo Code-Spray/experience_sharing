@@ -188,7 +188,7 @@ export async function deleteExperience(id) {
   removeOwnedExperienceId(id);
 }
 
-export async function markExperienceHelpful(id) {
+export async function markExperienceHelpful(id, delta = 1) {
   const { data: current, error: fetchError } = await supabase
     .from('experiences')
     .select('helpful_count')
@@ -199,9 +199,11 @@ export async function markExperienceHelpful(id) {
     throw new Error('التجربة غير موجودة');
   }
 
+  const nextCount = Math.max(0, (current.helpful_count || 0) + delta);
+
   const { data, error } = await supabase
     .from('experiences')
-    .update({ helpful_count: (current.helpful_count || 0) + 1 })
+    .update({ helpful_count: nextCount })
     .eq('id', id)
     .select()
     .single();

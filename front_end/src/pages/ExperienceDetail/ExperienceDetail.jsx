@@ -151,7 +151,6 @@ export function ExperienceDetail() {
               type="button"
               className={`btn btn-outline helpful-btn ${hasVoted ? 'voted' : ''}`}
               onClick={handleHelpful}
-              disabled={hasVoted}
             >
               <ThumbsUp size={17} />
               {hasVoted ? 'تمت الإفادة' : 'تجربة مفيدة'} ({experience.helpfulCount || 0})
