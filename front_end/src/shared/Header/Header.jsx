@@ -1,70 +1,58 @@
-import { useState } from 'react';
-import { BookOpen, GraduationCap, Menu, PenSquare, User, X } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
-import './Header.css';
 
 export function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const closeMenu = () => setMenuOpen(false);
-
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Link to="/" className="brand-link" onClick={closeMenu}>
-          <span className="brand-icon" aria-hidden="true">
-            <BookOpen size={20} />
+    <header className="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant">
+      <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+        >
+          <span className="w-9 h-9 rounded bg-primary text-on-primary inline-flex items-center justify-center">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              menu_book
+            </span>
           </span>
-          <span>خِبرة</span>
+          <span className="font-headline text-title-lg text-on-surface">خِبرة</span>
         </Link>
 
-        <button
-          type="button"
-          className="menu-toggle-btn"
-          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
+        <nav
+          aria-label="التنقل الرئيسي"
+          className="flex items-center gap-1 bg-surface-container-low p-1 rounded border border-outline-variant"
         >
-          {menuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
-
-      {menuOpen && (
-        <div className="side-menu-backdrop" onClick={closeMenu} aria-hidden="true" />
-      )}
-
-      <aside className={`side-drawer ${menuOpen ? 'is-open' : ''}`} aria-label="القائمة الجانبية">
-        <div className="side-drawer-header">
-          <span className="side-drawer-title">القائمة</span>
-          <button
-            type="button"
-            className="menu-toggle-btn"
-            aria-label="إغلاق القائمة"
-            onClick={closeMenu}
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              isActive
+                ? 'px-4 py-1.5 rounded-sm bg-surface-container-lowest text-primary font-label text-label-lg border border-outline-variant'
+                : 'px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors'
+            }
           >
-            <X size={22} />
-          </button>
-        </div>
-
-        <nav className="side-drawer-nav" aria-label="التنقل الرئيسي">
-          <NavLink to="/" end className="side-nav-link" onClick={closeMenu}>
-            <BookOpen size={18} />
-            <span>التجارب</span>
+            التجارب
           </NavLink>
-          <NavLink to="/courses" className="side-nav-link" onClick={closeMenu}>
-            <GraduationCap size={18} />
-            <span>كورسات مجانية</span>
+          <NavLink
+            to="/courses"
+            className={({ isActive }) =>
+              isActive
+                ? 'px-4 py-1.5 rounded-sm bg-surface-container-lowest text-primary font-label text-label-lg border border-outline-variant'
+                : 'px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors'
+            }
+          >
+            الكورسات المجانية
           </NavLink>
-          <NavLink to="/profile" className="side-nav-link" onClick={closeMenu}>
-            <User size={18} />
-            <span>الملف الشخصي</span>
-          </NavLink>
-          <Link to="/share" className="btn btn-primary side-share-btn" onClick={closeMenu}>
-            <PenSquare size={17} />
-            <span>شارك تجربتك</span>
-          </Link>
         </nav>
-      </aside>
+
+        <Link
+          to="/share"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            edit_square
+          </span>
+          <span>إضافة تجربة</span>
+        </Link>
+      </div>
     </header>
   );
 }

@@ -1,198 +1,404 @@
-import { Send } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { CATEGORY_OPTIONS } from '../../serveses/categoryConfig.js';
+import { Link, useNavigate } from 'react-router-dom';
 import { createExperience } from '../../serveses/experienceService.js';
-import { ResourceLinksField } from './components/ResourceLinksField/ResourceLinksField.jsx';
-import { StringListField } from './components/StringListField/StringListField.jsx';
-import './ShareExperience.css';
 
-const INITIAL_FORM = {
-  title: '',
-  authorName: '',
-  authorRole: '',
-  category: 'internship',
-  summary: '',
-  story: '',
-  howIGotIt: '',
-  coursesTaken: [],
-  resources: [],
-  tags: [],
-};
+const EXPERIENCE_TYPES = [
+  { id: 'job', label: 'تجربة شغل' },
+  { id: 'internship', label: 'إنترنشيب' },
+  { id: 'courses', label: 'كورسات ومسارات' },
+  { id: 'resources', label: 'مواقع ويوتيوب' },
+];
 
 export function ShareExperience() {
   const navigate = useNavigate();
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [title, setTitle] = useState('');
+  const [authorName, setAuthorName] = useState('');
+  const [authorRole, setAuthorRole] = useState('');
+  const [category, setCategory] = useState('internship');
+  const [summary, setSummary] = useState('');
+  const [story, setStory] = useState('');
+  const [howIGotIt, setHowIGotIt] = useState('');
+
+  const [courseInput, setCourseInput] = useState('');
+  const [coursesTaken, setCoursesTaken] = useState([]);
+
+  const [linkName, setLinkName] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkType, setLinkType] = useState('يوتيوب');
+  const [resources, setResources] = useState([]);
+
+  const [tagInput, setTagInput] = useState('');
+  const [tags, setTags] = useState([]);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
-  const updateField = (field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+  const handleAddCourse = () => {
+    const val = courseInput.trim();
+    if (!val || coursesTaken.includes(val)) return;
+    setCoursesTaken((prev) => [...prev, val]);
+    setCourseInput('');
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleAddTag = () => {
+    const val = tagInput.trim();
+    if (!val || tags.includes(val)) return;
+    setTags((prev) => [...prev, val]);
+    setTagInput('');
+  };
+
+  const handleAddLink = () => {
+    const name = linkName.trim();
+    if (!name) return;
+    setResources((prev) => [...prev, { title: name, url: linkUrl.trim(), type: linkType }]);
+    setLinkName('');
+    setLinkUrl('');
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setError('');
     setSubmitting(true);
-
     try {
-      const created = await createExperience(form);
-      navigate(`/experiences/${created.id}`);
+      await createExperience({
+        title: title.trim(),
+        authorName: authorName.trim(),
+        authorRole: authorRole.trim() || 'عضو في المجتمع',
+        category,
+        summary: summary.trim() || story.trim().slice(0, 140),
+        story: story.trim(),
+        howIGotIt: howIGotIt.trim(),
+        coursesTaken,
+        resources,
+        tags,
+      });
+      setSuccess(true);
+      setTimeout(() => navigate('/'), 1200);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'حدث خطأ أثناء نشر التجربة');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const selectableCategories = CATEGORY_OPTIONS.filter((opt) => opt.id !== 'all');
-
   return (
-    <div className="share-page">
-      <div className="share-header">
-        <h1 className="share-title">شارك تجربتك الشخصية</h1>
-        <p className="share-subtitle">
+    <main className="flex-1 max-w-3xl w-full mx-auto px-6 py-10 flex flex-col gap-8">
+      {/* Page Header */}
+      <section className="flex flex-col gap-2">
+        <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+          شارك تجربتك الشخصية
+        </h1>
+        <p className="font-body text-body-lg text-on-surface-variant">
           احكي للناس اشتغلت ازاي، خدت إنترنشيب ازاي، وإيه الكورسات والمواقع اللي فادتك.
         </p>
-      </div>
+      </section>
 
-      {error ? <div className="status-banner">{error}</div> : null}
-
-      <form className="share-form" onSubmit={handleSubmit}>
-        <div className="form-field">
-          <label className="field-label" htmlFor="title">
-            عنوان التجربة *
-          </label>
+      {/* Share Form Card */}
+      <form
+        onSubmit={handleSubmit}
+        className="bg-surface-container-lowest border border-outline-variant rounded-md p-6 md:p-8 flex flex-col gap-6"
+      >
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-on-surface">عنوان التجربة *</span>
           <input
-            id="title"
             type="text"
             required
-            className="form-input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder="مثال: ازاي جبت أول إنترنشيب في تطوير الويب"
-            value={form.title}
-            onChange={(e) => updateField('title', e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
           />
-        </div>
+        </label>
 
-        <div className="form-grid-two">
-          <div className="form-field">
-            <label className="field-label" htmlFor="authorName">
-              اسمك *
-            </label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="font-label text-label-lg text-on-surface">اسمك *</span>
             <input
-              id="authorName"
               type="text"
               required
-              className="form-input"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
               placeholder="مثال: أحمد محمود"
-              value={form.authorName}
-              onChange={(e) => updateField('authorName', e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
             />
-          </div>
-
-          <div className="form-field">
-            <label className="field-label" htmlFor="authorRole">
-              مجالك أو مسماك الوظيفي
-            </label>
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="font-label text-label-lg text-on-surface">مجالك أو مسماك الوظيفي</span>
             <input
-              id="authorRole"
               type="text"
-              className="form-input"
-              placeholder="مثال: Frontend Developer / طالب هندسة"
-              value={form.authorRole}
-              onChange={(e) => updateField('authorRole', e.target.value)}
+              value={authorRole}
+              onChange={(e) => setAuthorRole(e.target.value)}
+              placeholder="مثال: Frontend Developer / طالب آداب"
+              className="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
             />
+          </label>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="font-label text-label-lg text-on-surface">نوع التجربة *</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="اختر نوع التجربة">
+            {EXPERIENCE_TYPES.map((t) => {
+              const sel = category === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={sel}
+                  onClick={() => setCategory(t.id)}
+                  className={
+                    sel
+                      ? 'px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors'
+                      : 'px-4 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-lg transition-colors hover:border-outline'
+                  }
+                >
+                  {t.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="form-field">
-          <label className="field-label" htmlFor="category">
-            نوع التجربة *
-          </label>
-          <select
-            id="category"
-            className="form-input"
-            value={form.category}
-            onChange={(e) => updateField('category', e.target.value)}
-          >
-            {selectableCategories.map((opt) => (
-              <option key={opt.id} value={opt.id}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="form-field">
-          <label className="field-label" htmlFor="summary">
-            ملخص سريع (اختياري)
-          </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-on-surface">ملخص سريع (اختياري)</span>
           <input
-            id="summary"
             type="text"
-            className="form-input"
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
             placeholder="سطرين بيلخصوا تجربتك في الكارت الرئيسي"
-            value={form.summary}
-            onChange={(e) => updateField('summary', e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
           />
-        </div>
+        </label>
 
-        <div className="form-field">
-          <label className="field-label" htmlFor="story">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-on-surface">
             تفاصيل التجربة والخطوات اللي مشيت عليها *
-          </label>
+          </span>
           <textarea
-            id="story"
+            rows={4}
             required
-            className="form-input form-textarea"
+            value={story}
+            onChange={(e) => setStory(e.target.value)}
             placeholder="احكي بدأت ازاي، اتعلمت إيه، وإيه التحديات اللي قابلتك..."
-            value={form.story}
-            onChange={(e) => updateField('story', e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
           />
-        </div>
+        </label>
 
-        <div className="form-field">
-          <label className="field-label" htmlFor="howIGotIt">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-label-lg text-on-surface">
             جبت الشغل أو الإنترنشيب ازاي؟
-          </label>
+          </span>
           <textarea
-            id="howIGotIt"
-            className="form-input form-textarea"
+            rows={3}
+            value={howIGotIt}
+            onChange={(e) => setHowIGotIt(e.target.value)}
             placeholder="قدمت فين؟ لينكدإن، معارف، بورتفوليو، أو نصيحة للإنترفيو..."
-            value={form.howIGotIt}
-            onChange={(e) => updateField('howIGotIt', e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
           />
+        </label>
+
+        {/* Courses Taken */}
+        <div className="flex flex-col gap-2 pt-2 border-t border-outline-variant">
+          <label htmlFor="course-input" className="font-label text-label-lg text-on-surface">
+            كورسات أخدتها في مجالك
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="course-input"
+              type="text"
+              value={courseInput}
+              onChange={(e) => setCourseInput(e.target.value)}
+              placeholder="اكتب اسم الكورس واضغط إضافة"
+              className="flex-1 px-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleAddCourse}
+              className="inline-flex items-center gap-1 px-4 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container-low hover:border-outline"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span>إضافة</span>
+            </button>
+          </div>
+          {coursesTaken.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {coursesTaken.map((c) => (
+                <span
+                  key={c}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-md"
+                >
+                  <span>{c}</span>
+                  <button
+                    type="button"
+                    aria-label="إزالة"
+                    onClick={() => setCoursesTaken((prev) => prev.filter((x) => x !== c))}
+                    className="text-on-surface-variant hover:text-error inline-flex items-center"
+                  >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
-        <StringListField
-          label="كورسات أخدتها في مجالك"
-          placeholder="اكتب اسم الكورس واضغط إضافة"
-          items={form.coursesTaken}
-          onChange={(next) => updateField('coursesTaken', next)}
-        />
+        {/* Helpful Links */}
+        <div className="flex flex-col gap-2">
+          <span className="font-label text-label-lg text-on-surface">
+            روابط ومصادر ساعدتك (يوتيوب، مواقع، كورسات)
+          </span>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+            <input
+              type="text"
+              value={linkName}
+              onChange={(e) => setLinkName(e.target.value)}
+              placeholder="اسم المصدر (مثلاً: قناة الزيرو)"
+              className="md:col-span-5 px-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+            <input
+              type="url"
+              dir="ltr"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder="https://..."
+              className="md:col-span-4 px-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-mono text-mono-sm placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+            <select
+              aria-label="نوع المصدر"
+              value={linkType}
+              onChange={(e) => setLinkType(e.target.value)}
+              className="md:col-span-2 px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            >
+              <option value="يوتيوب">يوتيوب</option>
+              <option value="موقع / مقال">موقع / مقال</option>
+              <option value="كورس">كورس</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleAddLink}
+              className="md:col-span-1 inline-flex items-center justify-center px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container-low hover:border-outline"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+            </button>
+          </div>
+          {resources.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {resources.map((r, idx) => (
+                <span
+                  key={`${r.title}-${idx}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md"
+                >
+                  <span>
+                    {r.title} ({r.type})
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="إزالة"
+                    onClick={() => setResources((prev) => prev.filter((_, i) => i !== idx))}
+                    className="hover:text-error inline-flex items-center"
+                  >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
 
-        <ResourceLinksField
-          resources={form.resources}
-          onChange={(next) => updateField('resources', next)}
-        />
+        {/* Tags */}
+        <div className="flex flex-col gap-2">
+          <label htmlFor="tag-input" className="font-label text-label-lg text-on-surface">
+            وسوم (Tags)
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="tag-input"
+              type="text"
+              value={tagInput}
+              onChange={(e) => setTagInput(e.target.value)}
+              placeholder="مثال: React, Python, إنترنشيب"
+              className="flex-1 px-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleAddTag}
+              className="inline-flex items-center gap-1 px-4 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container-low hover:border-outline"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span>إضافة</span>
+            </button>
+          </div>
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <span
+                  key={t}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-md"
+                >
+                  <span>{t}</span>
+                  <button
+                    type="button"
+                    aria-label="إزالة"
+                    onClick={() => setTags((prev) => prev.filter((x) => x !== t))}
+                    className="text-on-surface-variant hover:text-error inline-flex items-center"
+                  >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
 
-        <StringListField
-          label="وسوم (Tags)"
-          placeholder="مثال: React, Python, إنترنشيب"
-          items={form.tags}
-          onChange={(next) => updateField('tags', next)}
-        />
+        {error && (
+          <div className="p-4 rounded bg-error-container text-on-error-container font-label text-label-lg">
+            {error}
+          </div>
+        )}
 
-        <div className="form-actions">
-          <button type="button" className="btn btn-outline" onClick={() => navigate('/')}>
+        {success && (
+          <div
+            className="p-4 rounded bg-secondary-container text-on-secondary-container font-label text-label-lg flex items-center gap-2"
+            role="status"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              check_circle
+            </span>
+            <span>تم حفظ ونشر تجربتك بنجاح! شكراً لمساهمتك في مساعدة غيرك.</span>
+          </div>
+        )}
+
+        <div className="pt-6 border-t border-outline-variant flex items-center justify-end gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container-low hover:border-outline"
+          >
             إلغاء
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
-            <Send size={16} />
-            {submitting ? 'جاري النشر...' : 'نشر التجربة'}
+          </Link>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              send
+            </span>
+            <span>{submitting ? 'جاري النشر...' : 'نشر التجربة'}</span>
           </button>
         </div>
       </form>
-    </div>
+    </main>
   );
 }
