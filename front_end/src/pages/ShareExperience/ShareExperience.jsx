@@ -76,7 +76,7 @@ export function ShareExperience() {
   };
 
   const handleAddLink = () => {
-    const name = linkName.trim();
+    const name = linkName.trim() || linkUrl.trim();
     if (!name) return;
     setResources((prev) => [...prev, { title: name, url: linkUrl.trim(), type: linkType }]);
     setLinkName('');
@@ -88,6 +88,21 @@ export function ShareExperience() {
     setError('');
     setSubmitting(true);
     try {
+      const pendingCourse = courseInput.trim();
+      const finalCourses =
+        pendingCourse && !coursesTaken.includes(pendingCourse)
+          ? [...coursesTaken, pendingCourse]
+          : coursesTaken;
+
+      const pendingTag = tagInput.trim();
+      const finalTags =
+        pendingTag && !tags.includes(pendingTag) ? [...tags, pendingTag] : tags;
+
+      const pendingLinkName = linkName.trim() || linkUrl.trim();
+      const finalResources = pendingLinkName
+        ? [...resources, { title: pendingLinkName, url: linkUrl.trim(), type: linkType }]
+        : resources;
+
       const payload = {
         title: title.trim(),
         authorName: authorName.trim(),
@@ -96,9 +111,9 @@ export function ShareExperience() {
         summary: summary.trim() || story.trim().slice(0, 140),
         story: story.trim(),
         howIGotIt: howIGotIt.trim(),
-        coursesTaken,
-        resources,
-        tags,
+        coursesTaken: finalCourses,
+        resources: finalResources,
+        tags: finalTags,
       };
       if (editId) {
         await updateExperience(editId, payload);
