@@ -13,12 +13,12 @@ export function ExperienceDetail() {
   const navigate = useNavigate();
   const { experience, loading, error, hasVoted, handleHelpful } = useExperienceDetail(id);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
   const isOwner = isExperienceOwner(experience?.id);
 
   async function handleDelete() {
-    if (!window.confirm('هل أنت متأكد من حذف هذه التجربة؟')) return;
     setDeleting(true);
     setDeleteError('');
     try {
@@ -112,16 +112,38 @@ export function ExperienceDetail() {
                   <Pencil size={16} />
                   تعديل
                 </Link>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  style={{ color: '#dc2626', borderColor: '#fecaca' }}
-                >
-                  <Trash2 size={16} />
-                  {deleting ? 'جاري الحذف...' : 'حذف'}
-                </button>
+                {!confirmDelete ? (
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setConfirmDelete(true)}
+                    style={{ color: '#dc2626', borderColor: '#fecaca' }}
+                  >
+                    <Trash2 size={16} />
+                    حذف
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                      style={{ backgroundColor: '#dc2626', color: '#fff', borderColor: '#dc2626' }}
+                    >
+                      <Trash2 size={16} />
+                      {deleting ? 'جاري الحذف...' : 'تأكيد الحذف'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={deleting}
+                    >
+                      إلغاء
+                    </button>
+                  </>
+                )}
               </>
             ) : null}
 

@@ -13,7 +13,7 @@ export function getOwnedExperienceIds() {
 
 export function isExperienceOwner(id) {
   if (!id) return false;
-  return getOwnedExperienceIds().includes(id);
+  return getOwnedExperienceIds().some((item) => String(item) === String(id));
 }
 
 function addOwnedExperienceId(id) {
