@@ -1,14 +1,34 @@
-import { ArrowRight, ThumbsUp } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { ArrowRight, Pencil, ThumbsUp, Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useExperienceDetail } from '../../hooks/useExperienceDetail.js';
 import { formatArabicDate } from '../../serveses/categoryConfig.js';
+import { deleteExperience, isExperienceOwner } from '../../serveses/experienceService.js';
 import { CategoryBadge } from '../../shared/CategoryBadge/CategoryBadge.jsx';
 import { ResourceList } from './components/ResourceList/ResourceList.jsx';
 import './ExperienceDetail.css';
 
 export function ExperienceDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { experience, loading, error, hasVoted, handleHelpful } = useExperienceDetail(id);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const isOwner = isExperienceOwner(experience?.id);
+
+  async function handleDelete() {
+    if (!window.confirm('هل أنت متأكد من حذف هذه التجربة؟')) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteExperience(experience.id);
+      navigate('/');
+    } catch (err) {
+      setDeleteError(err.message || 'تعذر حذف التجربة');
+      setDeleting(false);
+    }
+  }
 
   if (loading) {
     return <div className="loading-state">جاري تحميل تفاصيل التجربة...</div>;
@@ -85,16 +105,38 @@ export function ExperienceDetail() {
             ))}
           </div>
 
-          <button
-            type="button"
-            className={`btn btn-outline helpful-btn ${hasVoted ? 'voted' : ''}`}
-            onClick={handleHelpful}
-            disabled={hasVoted}
-          >
-            <ThumbsUp size={17} />
-            {hasVoted ? 'تمت الإفادة' : 'تجربة مفيدة'} ({experience.helpfulCount || 0})
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            {isOwner ? (
+              <>
+                <Link to={`/share?edit=${experience.id}`} className="btn btn-outline">
+                  <Pencil size={16} />
+                  تعديل
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  style={{ color: '#dc2626', borderColor: '#fecaca' }}
+                >
+                  <Trash2 size={16} />
+                  {deleting ? 'جاري الحذف...' : 'حذف'}
+                </button>
+              </>
+            ) : null}
+
+            <button
+              type="button"
+              className={`btn btn-outline helpful-btn ${hasVoted ? 'voted' : ''}`}
+              onClick={handleHelpful}
+              disabled={hasVoted}
+            >
+              <ThumbsUp size={17} />
+              {hasVoted ? 'تمت الإفادة' : 'تجربة مفيدة'} ({experience.helpfulCount || 0})
+            </button>
+          </div>
         </footer>
+        {deleteError ? <div className="status-banner" style={{ marginTop: '0.75rem' }}>{deleteError}</div> : null}
       </article>
     </div>
   );

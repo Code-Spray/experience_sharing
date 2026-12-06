@@ -12,7 +12,7 @@ export const CURATED_COURSES = [
   // 1. مواقع لتعلّم اللغات والبرمجة والتكنولوجيا
   {
     id: 'coursera-lang',
-    title: 'كورسيرا (Coursera)',
+    title: 'كورسيرا',
     url: 'https://www.coursera.org/browse/language-learning/',
     category: 'languages-tech',
     description:
@@ -20,7 +20,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'alison',
-    title: 'أليسون (Alison)',
+    title: 'أليسون',
     url: 'https://alison.com/courses',
     category: 'languages-tech',
     description:
@@ -28,7 +28,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'getyoureducation',
-    title: 'جيت يور إيديوكيشن (Get Your Education)',
+    title: 'جيت يور إيديوكيشن',
     url: 'https://www.getyoureducation.net/courses',
     category: 'languages-tech',
     description:
@@ -36,7 +36,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'coursesity',
-    title: 'كورسيسيتي (Coursesity)',
+    title: 'كورسيسيتي',
     url: 'https://coursesity.com/collections',
     category: 'languages-tech',
     description:
@@ -117,7 +117,7 @@ export const CURATED_COURSES = [
       'كورس هارفارد الشهير لأساسيات علوم الحاسب والبرمجة، وهو متاح مجانًا بمحاضرات وتمارين ومشروعات، مع خيارات للشهادة، وهو مناسب للمبتدئين الجادين.',
   },
   {
-    id: 'microsoft-learn',
+    id: 'ms-learn',
     title: 'مايكروسوفت ليرن (Microsoft Learn)',
     url: 'https://learn.microsoft.com/training/',
     category: 'it-egypt',
@@ -176,7 +176,7 @@ export const CURATED_COURSES = [
   // 3. مواقع كورسات مجانية متعددة التخصصات
   {
     id: 'rwaq',
-    title: 'رواق (Rwaq)',
+    title: 'رواق',
     url: 'https://www.rwaq.org/',
     category: 'multidisciplinary',
     description:
@@ -208,7 +208,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'khanacademy',
-    title: 'خان أكاديمي (Khan Academy)',
+    title: 'خان أكاديمي',
     url: 'https://www.khanacademy.org/',
     category: 'multidisciplinary',
     description:
@@ -223,7 +223,7 @@ export const CURATED_COURSES = [
       'مواد مقررات جامعية كاملة (محاضرات وملاحظات وواجبات) مجانًا، تشمل التاريخ والفلسفة وعلم النفس والأنثروبولوجيا واللغويات والحاسب. للدراسة الذاتية.',
   },
   {
-    id: 'oyc',
+    id: 'oyc-yale',
     title: 'مقررات ييل المفتوحة (Open Yale Courses)',
     url: 'https://oyc.yale.edu/',
     category: 'multidisciplinary',
@@ -248,7 +248,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'ekb',
-    title: 'بنك المعرفة المصري (EKB)',
+    title: 'بنك المعرفة المصري',
     url: 'https://www.ekb.eg/',
     category: 'multidisciplinary',
     description:
@@ -265,7 +265,7 @@ export const CURATED_COURSES = [
       'تقدم برامج تدريب مهني عبر معهد التدريب المهني، ودبلومة عن بُعد في علوم المكتبات والمعلومات (DUSIB) بشراكة دولية، إضافة إلى برامج تدريب وتطوع للطلاب والخريجين.',
   },
   {
-    id: 'jobs-bibalex',
+    id: 'bibalex-jobs',
     title: 'وظائف مكتبة الإسكندرية',
     url: 'https://jobs.bibalex.org/',
     category: 'libraries-archives',
@@ -332,7 +332,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'linkedin-jobs',
-    title: 'لينكد إن – الوظائف (LinkedIn Jobs)',
+    title: 'لينكد إن – الوظائف',
     url: 'https://www.linkedin.com/jobs/',
     category: 'jobs-egypt',
     description:
@@ -358,7 +358,7 @@ export const CURATED_COURSES = [
   // 6. مواقع الإعلان عن منح ووظائف وتدريبات تابعة للوزارات الحكومية المصرية
   {
     id: 'cu-iro',
-    title: 'مكتب العلاقات الدولية بجامعة القاهرة (الموقع الرسمي)',
+    title: 'صفحة مكتب العلاقات الدولية بجامعة القاهرة على الموقع الرسمي لجامعة القاهرة',
     url: 'https://cu.edu.eg/IRO',
     category: 'ministries-grants',
     description:
@@ -366,7 +366,7 @@ export const CURATED_COURSES = [
   },
   {
     id: 'cu-iro-fb',
-    title: 'مكتب العلاقات الدولية بجامعة القاهرة (فيسبوك)',
+    title: 'الصفحة الرسمية لمكتب العلاقات الدولية بجامعة القاهرة على الفيس بوك',
     url: 'https://www.facebook.com/iro.cu.edu.eg/?locale=ar_AR',
     category: 'ministries-grants',
     description:
@@ -381,8 +381,8 @@ export const CURATED_COURSES = [
       'الموقع الرسمي لوزارة العمل المصرية، ويضم خدمات الباحثين عن عمل وأصحاب الأعمال، ومنها نشرات التوظيف الأسبوعية التي تعلن فرص عمل في عدة محافظات، إضافة إلى معلومات عن التدريب والتأهيل المهني.',
   },
   {
-    id: 'labour-fb',
-    title: 'وزارة العمل المصرية (فيسبوك)',
+    id: 'labour-gov-fb',
+    title: 'الصفحة الرسمية لوزارة العمل المصرية على الفيس بوك',
     url: 'https://www.facebook.com/p/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-100064535599158/?locale=ar_AR',
     category: 'ministries-grants',
     description:
@@ -397,8 +397,8 @@ export const CURATED_COURSES = [
       'الموقع الرسمي لوزارة الاتصالات وتكنولوجيا المعلومات المصرية المسؤولة عن مبادرات التدريب الرقمي مثل «بناة مصر الرقمية» و«رواد مصر الرقمية» في البرمجة والذكاء الاصطناعي والأمن السيبراني، مع أخبار فرص العمل والتدريب في قطاع تكنولوجيا المعلومات.',
   },
   {
-    id: 'mcit-fb',
-    title: 'وزارة الاتصالات وتكنولوجيا المعلومات المصرية (فيسبوك)',
+    id: 'mcit-gov-fb',
+    title: 'الصفحة الرسمية لوزارة الاتصالات وتكنولوجيا المعلومات المصرية على الفيس بوك',
     url: 'https://www.facebook.com/MCITEgypt/?locale=ar_AR',
     category: 'ministries-grants',
     description:
@@ -413,8 +413,8 @@ export const CURATED_COURSES = [
       'الموقع الرسمي لوزارة الشباب والرياضة المصرية، وهو يُعرِّف ببرامجها ومبادراتها لتأهيل الشباب وتدريبهم في القيادة وريادة الأعمال والمهارات المختلفة، إلى جانب المعسكرات والأنشطة الرياضية.',
   },
   {
-    id: 'emys-fb',
-    title: 'وزارة الشباب والرياضة المصرية (فيسبوك)',
+    id: 'emys-gov-fb',
+    title: 'الصفحة الرسمية لوزارة الشباب والرياضة المصرية على الفيس بوك',
     url: 'https://www.facebook.com/emysofficial/?locale=ar_AR',
     category: 'ministries-grants',
     description:
@@ -429,8 +429,8 @@ export const CURATED_COURSES = [
       'الموقع الرسمي لوزارة التربية والتعليم المصرية، وهو يقدم خدمات للطلاب والمعلمين، منها منصات التعلم الرقمية وبرامج تدريب المعلمين وأخبار مسابقات التعيين في التعليم، والتي يُقدَّم لها غالبًا عبر بوابة الوظائف الحكومية.',
   },
   {
-    id: 'moe-fb',
-    title: 'وزارة التربية والتعليم المصرية (فيسبوك)',
+    id: 'moe-gov-fb',
+    title: 'الصفحة الرسمية لوزارة التربية والتعليم المصرية على الفيس بوك',
     url: 'https://www.facebook.com/egypt.moe/?locale=ar_AR',
     category: 'ministries-grants',
     description:
@@ -445,8 +445,8 @@ export const CURATED_COURSES = [
       'الموقع الرسمي لوزارة التعليم العالي والبحث العلمي، وهو يقدم معلومات عن الجامعات وتنسيق القبول بها، وفرص المنح والبعثات والدراسات العليا، وبرامج التدريب والتأهيل لسوق العمل وربط الجامعات بالصناعة.',
   },
   {
-    id: 'mohesr-fb',
-    title: 'وزارة التعليم العالي والبحث العلمي المصرية (فيسبوك)',
+    id: 'mohesr-gov-fb',
+    title: 'الصفحة الرسمية لوزارة التعليم العالي والبحث العلمي المصرية على الفيس بوك',
     url: 'https://www.facebook.com/MOHESREGYPT/?locale=ar_AR',
     category: 'ministries-grants',
     description:

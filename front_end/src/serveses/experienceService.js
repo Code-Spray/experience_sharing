@@ -1,5 +1,43 @@
 import { supabase } from '../lib/supabaseClient.js';
 
+const OWNED_EXPERIENCES_KEY = 'khibra_owned_experiences_v1';
+
+export function getOwnedExperienceIds() {
+  try {
+    const raw = localStorage.getItem(OWNED_EXPERIENCES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function isExperienceOwner(id) {
+  if (!id) return false;
+  return getOwnedExperienceIds().includes(id);
+}
+
+function addOwnedExperienceId(id) {
+  if (!id) return;
+  try {
+    const ids = getOwnedExperienceIds();
+    if (!ids.includes(id)) {
+      localStorage.setItem(OWNED_EXPERIENCES_KEY, JSON.stringify([...ids, id]));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function removeOwnedExperienceId(id) {
+  if (!id) return;
+  try {
+    const ids = getOwnedExperienceIds().filter((item) => item !== id);
+    localStorage.setItem(OWNED_EXPERIENCES_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function mapRowToExperience(row) {
   if (!row) return null;
   return {
@@ -105,7 +143,49 @@ export async function createExperience(payload) {
     throw new Error(error.message || 'حدث خطأ أثناء نشر التجربة');
   }
 
+  addOwnedExperienceId(data.id);
   return mapRowToExperience(data);
+}
+
+export async function updateExperience(id, payload) {
+  const row = {
+    title: payload.title,
+    author_name: payload.authorName,
+    author_role: payload.authorRole?.trim() || 'عضو في المجتمع',
+    category: payload.category,
+    summary: payload.summary,
+    story: payload.story,
+    how_i_got_it: payload.howIGotIt || '',
+    courses_taken: payload.coursesTaken || [],
+    resources: payload.resources || [],
+    tags: payload.tags || [],
+  };
+
+  const { data, error } = await supabase
+    .from('experiences')
+    .update(row)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message || 'حدث خطأ أثناء تعديل التجربة');
+  }
+
+  return mapRowToExperience(data);
+}
+
+export async function deleteExperience(id) {
+  const { error } = await supabase
+    .from('experiences')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(error.message || 'حدث خطأ أثناء حذف التجربة');
+  }
+
+  removeOwnedExperienceId(id);
 }
 
 export async function markExperienceHelpful(id) {

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { createExperience } from '../../serveses/experienceService.js';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { createExperience, fetchExperienceById, updateExperience } from '../../serveses/experienceService.js';
 
 const EXPERIENCE_TYPES = [
   { id: 'job', label: 'تجربة شغل' },
@@ -11,6 +11,8 @@ const EXPERIENCE_TYPES = [
 
 export function ShareExperience() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
   const [title, setTitle] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [authorRole, setAuthorRole] = useState('');
@@ -33,6 +35,31 @@ export function ShareExperience() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!editId) return;
+    let active = true;
+    fetchExperienceById(editId)
+      .then((exp) => {
+        if (!active || !exp) return;
+        setTitle(exp.title || '');
+        setAuthorName(exp.authorName || '');
+        setAuthorRole(exp.authorRole || '');
+        setCategory(exp.category || 'internship');
+        setSummary(exp.summary || '');
+        setStory(exp.story || '');
+        setHowIGotIt(exp.howIGotIt || '');
+        setCoursesTaken(exp.coursesTaken || []);
+        setResources(exp.resources || []);
+        setTags(exp.tags || []);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'تعذر تحميل التجربة للتعديل');
+      });
+    return () => {
+      active = false;
+    };
+  }, [editId]);
 
   const handleAddCourse = () => {
     const val = courseInput.trim();
@@ -61,7 +88,7 @@ export function ShareExperience() {
     setError('');
     setSubmitting(true);
     try {
-      await createExperience({
+      const payload = {
         title: title.trim(),
         authorName: authorName.trim(),
         authorRole: authorRole.trim() || 'عضو في المجتمع',
@@ -72,11 +99,18 @@ export function ShareExperience() {
         coursesTaken,
         resources,
         tags,
-      });
-      setSuccess(true);
-      setTimeout(() => navigate('/'), 1200);
+      };
+      if (editId) {
+        await updateExperience(editId, payload);
+        setSuccess(true);
+        setTimeout(() => navigate(`/experiences/${editId}`), 1000);
+      } else {
+        await createExperience(payload);
+        setSuccess(true);
+        setTimeout(() => navigate('/'), 1200);
+      }
     } catch (err) {
-      setError(err.message || 'حدث خطأ أثناء نشر التجربة');
+      setError(err.message || 'حدث خطأ أثناء حفظ التجربة');
     } finally {
       setSubmitting(false);
     }
@@ -87,7 +121,7 @@ export function ShareExperience() {
       {/* Page Header */}
       <section className="flex flex-col gap-2">
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
-          شارك تجربتك الشخصية
+          {editId ? 'تعديل التجربة' : 'شارك تجربتك الشخصية'}
         </h1>
         <p className="font-body text-body-lg text-on-surface-variant">
           احكي للناس اشتغلت ازاي، خدت إنترنشيب ازاي، وإيه الكورسات والمواقع اللي فادتك.
