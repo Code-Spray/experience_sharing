@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useExperiences } from '../../hooks/useExperiences.js';
 import { CURATED_COURSES } from '../../serveses/coursesData.js';
+import { deleteExperience, isExperienceOwner } from '../../serveses/experienceService.js';
 
 const CATEGORY_OPTIONS = [
   { id: 'all', label: 'الكل' },
@@ -25,6 +26,23 @@ export function Home() {
   const [search, setSearch] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  async function handleDeleteExperience(id) {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteExperience(id);
+      setSelectedExperience(null);
+      setConfirmDelete(false);
+      window.location.reload();
+    } catch (err) {
+      setDeleteError(err.message || 'تعذر حذف التجربة');
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     const paramCat = searchParams.get('category') || 'all';
@@ -335,6 +353,48 @@ export function Home() {
                 </div>
               )}
             </div>
+
+            {isExperienceOwner(selectedExperience.id) && (
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant pt-4">
+                {deleteError && (
+                  <p className="text-sm text-red-600 w-full text-right">{deleteError}</p>
+                )}
+                <Link
+                  to={`/share?edit=${selectedExperience.id}`}
+                  className="px-4 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-md hover:bg-surface-container"
+                >
+                  تعديل التجربة
+                </Link>
+                {!confirmDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="px-4 py-2 rounded border border-red-200 text-red-600 font-label text-label-md hover:bg-red-50"
+                  >
+                    حذف التجربة
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteExperience(selectedExperience.id)}
+                      disabled={deleting}
+                      className="px-4 py-2 rounded bg-red-600 text-white font-label text-label-md hover:bg-red-700 disabled:opacity-60"
+                    >
+                      {deleting ? 'جاري الحذف...' : 'تأكيد الحذف'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={deleting}
+                      className="px-4 py-2 rounded border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-surface-container"
+                    >
+                      إلغاء
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
