@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link2, ThumbsUp } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useExperiences } from '../../hooks/useExperiences.js';
 import { CURATED_COURSES } from '../../serveses/coursesData.js';
@@ -248,8 +249,14 @@ export function Home() {
                 <footer className="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3 font-label text-label-md text-on-surface-variant">
                     <span>{item.authorRole}</span>
-                    <span title="عدد الإعجابات">👍 {item.helpfulCount || 0}</span>
-                    <span title="عدد المصادر والروابط">🔗 {item.resources?.length || 0}</span>
+                    <span title="عدد الإعجابات" className="inline-flex items-center gap-1">
+                      <ThumbsUp size={14} aria-hidden="true" />
+                      {item.helpfulCount || 0}
+                    </span>
+                    <span title="عدد المصادر والروابط" className="inline-flex items-center gap-1">
+                      <Link2 size={14} aria-hidden="true" />
+                      {item.resources?.length || 0}
+                    </span>
                   </div>
                   <Link
                     to={`/experiences/${item.id}`}
