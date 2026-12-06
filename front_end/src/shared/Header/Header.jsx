@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
+const CATEGORY_LINKS = [
+  { to: '/?category=job', label: 'تجربة شغل', icon: 'work' },
+  { to: '/?category=internship', label: 'إنترنشيب', icon: 'badge' },
+  { to: '/?category=courses', label: 'كورسات ومسارات', icon: 'menu_book' },
+  { to: '/?category=resources', label: 'مواقع ويوتيوب', icon: 'language' },
+];
+
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -45,7 +52,7 @@ export function Header() {
 
       <aside
         aria-label="القائمة الجانبية"
-        className={`fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-surface-container-lowest border-r border-outline-variant p-5 flex flex-col gap-4 transition-transform duration-200 ${
+        className={`fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-surface-container-lowest border-r border-outline-variant p-5 flex flex-col gap-4 overflow-y-auto transition-transform duration-200 ${
           menuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -63,7 +70,7 @@ export function Header() {
           </button>
         </div>
 
-        <nav aria-label="التنقل الرئيسي" className="flex flex-col gap-2">
+        <nav aria-label="التنقل الرئيسي" className="flex flex-col gap-1.5">
           <NavLink
             to="/"
             end
@@ -92,13 +99,32 @@ export function Header() {
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
               school
             </span>
-            <span>الكورسات المجانية</span>
+            <span>الكورسات</span>
           </NavLink>
+
+          <div className="pt-3 mt-2 border-t border-outline-variant flex flex-col gap-1">
+            <span className="px-4 py-1 font-label text-label-md text-on-surface-variant">
+              التصنيفات
+            </span>
+            {CATEGORY_LINKS.map((cat) => (
+              <Link
+                key={cat.to}
+                to={cat.to}
+                onClick={closeMenu}
+                className="flex items-center gap-2.5 px-4 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  {cat.icon}
+                </span>
+                <span>{cat.label}</span>
+              </Link>
+            ))}
+          </div>
 
           <Link
             to="/share"
             onClick={closeMenu}
-            className="mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-4 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               edit_square

@@ -40,7 +40,7 @@ export function Courses() {
           </span>
         </div>
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-          كورسات ومصادر مجانية لسوق العمل
+          الكورسات ومصادر سوق العمل
         </h1>
         <p className="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
           مجموعة منتقاة من أهم منصات الكورسات المجانية، ومبادرات التدريب في مصر، وبوابات الوظائف

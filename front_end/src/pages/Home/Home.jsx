@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useExperiences } from '../../hooks/useExperiences.js';
 import { CURATED_COURSES } from '../../serveses/coursesData.js';
 
@@ -19,9 +19,27 @@ const CATEGORY_LABELS = {
 };
 
 export function Home() {
-  const [category, setCategory] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'all';
+  const [category, setCategory] = useState(initialCategory);
   const [search, setSearch] = useState('');
+  const [filterOpen, setFilterOpen] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState(null);
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category') || 'all';
+    setCategory(paramCat);
+  }, [searchParams]);
+
+  const handleSelectCategory = (catId) => {
+    setCategory(catId);
+    setFilterOpen(false);
+    if (catId === 'all') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category: catId });
+    }
+  };
 
   const { experiences, stats, loading, error } = useExperiences({ category, search });
 
@@ -81,25 +99,49 @@ export function Home() {
 
       {/* Search & Filter Bar */}
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب نوع التجربة">
-          {CATEGORY_OPTIONS.map((opt) => {
-            const isSelected = category === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setCategory(opt.id)}
-                className={
-                  isSelected
-                    ? 'inline-flex items-center px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors'
-                    : 'inline-flex items-center px-4 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-lg transition-colors hover:border-outline hover:text-on-surface'
-                }
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setFilterOpen((prev) => !prev)}
+            aria-expanded={filterOpen}
+            aria-haspopup="listbox"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-lg hover:border-outline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">
+              filter_list
+            </span>
+            <span>
+              تصفية: {CATEGORY_OPTIONS.find((o) => o.id === category)?.label || 'الكل'}
+            </span>
+          </button>
+
+          {filterOpen && (
+            <div
+              role="listbox"
+              aria-label="تصفية حسب نوع التجربة"
+              className="absolute right-0 mt-2 w-56 z-20 bg-surface-container-lowest border border-outline-variant rounded-md shadow-lg p-1.5 flex flex-col gap-1"
+            >
+              {CATEGORY_OPTIONS.map((opt) => {
+                const isSelected = category === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectCategory(opt.id)}
+                    className={
+                      isSelected
+                        ? 'w-full text-right px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md'
+                        : 'w-full text-right px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md transition-colors'
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <label className="w-full md:w-80">
