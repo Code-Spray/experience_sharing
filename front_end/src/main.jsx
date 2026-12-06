@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './main.css';
 import { ExperienceDetail } from './pages/ExperienceDetail/ExperienceDetail.jsx';
+import { Courses } from './pages/Courses/Courses.jsx';
 import { Home } from './pages/Home/Home.jsx';
 import { NotFound } from './pages/NotFound/404.jsx';
 import { Profile } from './pages/Profile/Profile.jsx';
@@ -17,6 +18,7 @@ function AppLayout() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/courses" element={<Courses />} />
           <Route path="/share" element={<ShareExperience />} />
           <Route path="/experiences/:id" element={<ExperienceDetail />} />
           <Route path="/profile" element={<Profile />} />
