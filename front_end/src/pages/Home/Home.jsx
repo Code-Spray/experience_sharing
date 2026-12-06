@@ -245,10 +245,12 @@ export function Home() {
                   )}
                 </div>
 
-                <footer className="pt-4 border-t border-outline-variant flex items-center justify-between">
-                  <span className="font-label text-label-md text-on-surface-variant">
-                    {item.authorRole}
-                  </span>
+                <footer className="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 font-label text-label-md text-on-surface-variant">
+                    <span>{item.authorRole}</span>
+                    <span title="عدد الإعجابات">👍 {item.helpfulCount || 0}</span>
+                    <span title="عدد المصادر والروابط">🔗 {item.resources?.length || 0}</span>
+                  </div>
                   <Link
                     to={`/experiences/${item.id}`}
                     className="inline-flex items-center gap-1 font-label text-label-lg text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
