@@ -249,16 +249,15 @@ export function Home() {
                   <span className="font-label text-label-md text-on-surface-variant">
                     {item.authorRole}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedExperience(item)}
+                  <Link
+                    to={`/experiences/${item.id}`}
                     className="inline-flex items-center gap-1 font-label text-label-lg text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                   >
                     <span>اقرأ التفاصيل</span>
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       arrow_back
                     </span>
-                  </button>
+                  </Link>
                 </footer>
               </article>
             ))}
